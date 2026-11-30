@@ -1,0 +1,60 @@
+// Definitions for Piano DAC
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/pinctrl/bcm2835.h>
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	fragment@0 {
+		target = <&i2s>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target = <&i2c1>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			ma2304xx_20: ma2304xx@20 {
+				#sound-dai-cells = <0>;
+				compatible = "ma,ma2304xx";
+				reg = <0x20>;
+				status = "okay";
+				mute-gpios = <&gpio 22 GPIO_ACTIVE_HIGH>;
+				enable-gpios = <&gpio 5 GPIO_ACTIVE_HIGH>;
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&sound>;
+		merus_amp_max: __overlay__ {
+			compatible = "merus,merus-amp-max";
+			i2s-controller = <&i2s>;
+			audio-codec = <&ma2304xx_20>;
+			//enable1-gpios = <&gpio 5 GPIO_ACTIVE_HIGH>;
+			//enable2-gpios = <&gpio 12 GPIO_ACTIVE_HIGH>;
+			//mute1-gpios = <&gpio 22 GPIO_ACTIVE_HIGH>;
+			//mute2-gpios = <&gpio 13 GPIO_ACTIVE_HIGH>;
+			//msel1-gpios = <&gpio 5 GPIO_ACTIVE_HIGH>;
+			//msel2-gpios = <&gpio 26 GPIO_ACTIVE_HIGH>;
+			//err1-gpios = <&gpio 6 GPIO_ACTIVE_HIGH>;
+			//err2-gpios = <&gpio 16 GPIO_ACTIVE_HIGH>;
+			//bst_en-gpios = <&gpio 27 GPIO_ACTIVE_HIGH>;
+			status = "okay";
+		};
+	};
+
+	 __overrides__ {
+		2ch-pbtl = <&merus_amp_max>,"merus-amp-max,2ch-pbtl?";
+		4ch-biamp-btl = <&merus_amp_max>,"merus-amp-max,4ch-biamp-btl?";
+		4ch-btl = <&merus_amp_max>,"merus-amp-max,4ch-btl?";
+		2ch-btl = <&merus_amp_max>,"merus-amp-max,2ch-btl?";
+	}; 
+};
